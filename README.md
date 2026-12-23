@@ -1,8 +1,8 @@
-# Andante con moto in light
+# Chroma
 
 Mozart as moving light: each player is a coloured ball on its own ring, driven by MIDI.
 
-Live at https://agomezvasq.github.io/andante-in-light/
+Live at https://agomezvasq.github.io/chroma/
 
 ![Four rings with a glowing ball for each player of the string quartet](screenshot.jpg)
 
