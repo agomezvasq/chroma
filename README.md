@@ -16,4 +16,4 @@ One page, `index.html`, plus one MP3 per piece next to it.
 
 ---
 
-<a href="https://claude.com"><img src="https://cdn.simpleicons.org/claude" width="16" height="16" align="absmiddle" alt="Claude"></a> Built with the help of Claude.
+<a href="https://claude.com"><img src="https://agomezvasq.github.io/claude.png" width="20" height="20" align="absmiddle" alt="Claude"></a> Built with the help of Claude.
