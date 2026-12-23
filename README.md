@@ -13,3 +13,7 @@ One page, `index.html`, plus one MP3 per piece next to it.
 - Linz Symphony: MIDI files from calvinlchen/classical-music-ml-generator on GitHub
 - Strings and orchestra: Sonatina Symphonic Orchestra, CC Sampling Plus 1.0
 - Piano: Salamander Grand by Alexander Holm, CC BY 3.0
+
+---
+
+Built with the help of Claude
