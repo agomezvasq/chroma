@@ -4,6 +4,8 @@ Mozart as moving light: each player is a coloured ball on its own ring, driven b
 
 Live at https://agomezvasq.github.io/andante-in-light/
 
+![Four rings with a glowing ball for each player of the string quartet](screenshot.jpg)
+
 One page, `index.html`, plus one MP3 per piece next to it.
 
 ## Credits
