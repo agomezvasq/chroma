@@ -99,7 +99,7 @@ h1{font:400 clamp(30px,3.6vw,46px)/1.05 'Bodoni Moda',Didot,'Bodoni MT',serif;ma
   <h3>Major chords</h3><ol id="warm"></ol>
   <h3>Minor and diminished chords</h3><ol id="cold"></ol>
   <h3>Sounding now</h3><div id="now"><p><b></b><small></small></p><ol></ol></div>
-  <p>So a note changes colour only when the music turns from major to minor or back. The chords are worked out by a program, so some will be wrong. (Not an exact science)</p>
+  <p>So a note changes colour only when the music turns from major to minor or back, and it fades to black first. The chords are worked out by a program, so some will be wrong. (Not an exact science)</p>
 </dialog>
 <p id="msg" hidden></p>
 
@@ -191,14 +191,21 @@ const keyEls=NAMES.map((n,i)=>{const e=document.createElement('li');e.textConten
    twelve shades; the shade follows the order of the notes, C to B, so a note has two possible colours and keeps its own until the harmony turns ---- */
 const shades=stops=>NAMES.map((_,i)=>{const x=i/11*(stops.length-1),k=Math.min(stops.length-2,Math.floor(x)),[a,b]=[stops[k],stops[k+1]].map(h=>[1,3,5].map(n=>parseInt(h.slice(n,n+2),16)/255));return a.map((v,n)=>mix(v,b[n],x-k))}); // as screen colours
 const WARM=shades(['#fff02a','#ffc814','#ff9a08','#ff6410','#ff2e26','#ff2468']),COLD=shades(['#1cecb0','#12d8ee','#1ea2ff','#2f66ff','#6246ff','#a53cff']);
-const tone=([,,kind],p)=>(kind<2?WARM:COLD)[(p%12+12)%12];
-/* the colour of a note that began at t0, at the moment t: a held note turns with the chord under it, in SWING seconds, by the same straight blend as a gliding ball */
-const SWING=.35;
+const tone=(warm,p)=>(warm?WARM:COLD)[(p%12+12)%12];
 const chordAt=t=>{const h=piece.harm;let a=0,b=h.length;while(a<b){const m=a+b>>1;h[m][0]<=t?a=m+1:b=m}return Math.max(0,a-1)};
-function warmth(p,t0,t){const h=piece.harm,at=Math.max(t,t0)+.03,k=chordAt(at),now=tone(h[k],p);
-  if(!k||h[k][0]<=t0+.03)return now;const x=clamp((at-h[k][0])/SWING,0,1);if(x>=1)return now;const was=tone(h[k-1],p);if(was===now)return now;return now.map((v,n)=>mix(was[n],v,x*x*(3-2*x)))}
-/* the colour of a note: its own, or the harmony's, or on the way from one to the other while the setting is switched */
-function hue(p,t0,t){const own=COL[p%12];if(K.mood<.002)return own;const c=warmth(p,t0,t);return own.map((v,n)=>mix(v**(1/2.2),c[n],K.mood)**2.2*(1-.03*K.mood)+.012*K.mood)}
+/* the moments when the harmony turns from warm to cold or back: [when, warm from then on] */
+const turnsOf=h=>h.reduce((o,[t,,kind])=>{const w=kind<2;if(!o.length||o.at(-1)[1]!==w)o.push([t,w]);return o},[]);
+/* the mood of a note that sounds from t0 to end, at the moment t: [warm?, how much of its light is left]. A note that is held while the harmony turns goes dark first, is black at the
+   turn itself, and comes up in its new colour with the new chord, DIP seconds each way (less when time is short). A note that ends at the turn simply ends */
+const DIP=.25,ramp=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+function moodOf(t0,end,t){const w=piece.turns??=turnsOf(piece.harm);let a=1,b=w.length;while(a<b){const m=a+b>>1;w[m][0]<=t0+.03?a=m+1:b=m}
+  const born=a-1;let i=born,left=1;while(i+1<w.length&&w[i+1][0]<end-.06&&w[i+1][0]<=t)i++;
+  const next=w[i+1],T=w[i][0];
+  if(i>born)left=ramp((t-T)/Math.max(.03,Math.min(DIP,end-T,next?(next[0]-T)/2:9)));
+  if(next&&next[0]<end-.06)left*=ramp((next[0]-t)/Math.max(.03,Math.min(DIP,next[0]-Math.max(t0,i>born?(next[0]+T)/2:-9))));
+  return[w[i][1],mix(1,left,K.mood)]}
+/* the colour of a note: its own, or its shade on the warm or the cold scale, or on the way between while the setting is switched */
+function hue(p,warm){const own=COL[p%12];if(K.mood<.002)return own;const c=tone(warm,p);return own.map((v,n)=>mix(v**(1/2.2),c[n],K.mood)**2.2*(1-.03*K.mood)+.012*K.mood)}
 
 /* ---- effects the viewer can switch: k fades between 0 and 1 so nothing pops ---- */
 /* [name, what it does, on at first, which pieces have it: q quartets, p piano, name and text for the piano, both for violin with piano, both for the orchestra] */
@@ -310,7 +317,8 @@ function buildPiano(t){const z=piece.duo?.82:1,base=piece.gliders,HEARD=STRUCK;l
     if(a<d&&o.on)lit|=1<<p%12;
     const pulse=E(-a/.22)*(1-E(-a/.004))*CALM[j]*(calm?.3:1)*K.flare,lv=loudness(i,t0),L=mix(.5,clamp((v0-36)/55,0,1),K.loud);
     const fade=mix(1,.3+.7*E(-a/mix(2.4,1.1,clamp((p-32)/57,0,1))),K.fade),b=mix(1,.4+1.2*lv,K.loud)*fade*(1-E(-a/.012))*E(-rel/.035)*o.level;
-    put(p,size*z*mix(1,.82+.4*L,K.loud)*R.r,(.4+.45*L)*light*(.72+.55*pulse)*b,(1.1+2.4*pulse)*(.7+.45*L)*light*white*.5*b*mix(1,blaze(lv),.35),times(hue(p,t0,t-HEARD),blaze(lv)))}
+    const [warm,left]=moodOf(t0,t0+d,t-HEARD);
+    put(p,size*z*mix(1,.82+.4*L,K.loud)*R.r,left*(.4+.45*L)*light*(.72+.55*pulse)*b,left*(1.1+2.4*pulse)*(.7+.45*L)*light*white*.5*b*mix(1,blaze(lv),.35),times(hue(p,warm),blaze(lv)))}
   return lit}
 /* ---- percussion, here the timpani: struck, so as at the piano nothing travels. One place on the rim for each note the drums are tuned to, further in for the lower octave: a dark, soft, rounded square
    (a ball with heat -2) that grows and fades from the moment of the stroke, so the drums mark the beat without competing with the melody ---- */
@@ -319,7 +327,8 @@ function buildDrums(t){let lit=0;const E=Math.exp,o=INST[8],drums=piece.drums??=
   for(let j=first(t-9);j<NOTES.length&&NOTES[j][2]+STRUCK<=t;j++){const [i,p,t0,d]=NOTES[j];if(i!==8)continue;const a=t-t0-STRUCK,held=E(-Math.max(0,a-Math.max(d,HOLD))/.06),env=mix(held,E(-a/.38),K.fade);if(env<.01||o.level<.01)continue;
     if(a<d&&o.on)lit|=1<<p%12;
     const lv=loudness(8,t0),hit=1+.45*E(-a/.1)*CALM[j]*(calm?.3:1)*K.flare,grown=calm?1:mix(1,.6+1.0*(1-E(-a/.3)),K.fade);
-    square(p,o.ball*grown*mix(1,.8+.35*lv,K.loud)*R.r,o.light*hit*mix(1,.45+.7*lv,K.loud)*env*(1-E(-a/.01))*o.level,hue(p,t0,t-STRUCK))}
+    const [warm,left]=moodOf(t0,t0+d,t-STRUCK);
+    square(p,o.ball*grown*mix(1,.8+.35*lv,K.loud)*R.r,left*o.light*hit*mix(1,.45+.7*lv,K.loud)*env*(1-E(-a/.01))*o.level,hue(p,warm))}
   return lit}
 function build(t){let lit=0;const E=Math.exp;for(const l of landed)l.length=0;
   const from=first(t-9);
@@ -328,20 +337,23 @@ function build(t){let lit=0;const E=Math.exp;for(const l of landed)l.length=0;
     if(a<(f<0?0:-GLIDE[j]))continue;                                  // not here yet
     if(nx>=0&&t>=NOTES[nx][2]+HEARD-GLIDE[nx])continue;                // already on its way to the next note
     const rel=nx<0?Math.max(0,a-Math.max(d,HOLD)):0;if(rel>.2)continue;if(a>=0&&a<d&&o.on)lit|=1<<p%12;
-    let th=angle(p),c=hue(p,t0,t-HEARD),loud=v0;
+    let [warm,left]=moodOf(t0,nx<0?t0+d:NOTES[nx][2],t-HEARD),th=angle(p),c=hue(p,warm),loud=v0;
     if(f>=0){const g=easeIn(clamp(a/GLIDE[j]+1,0,1)),q=NOTES[f][1];if(g<1){th=angle(q)+(p-q)*TAU/12*g;// up = clockwise, down = counterclockwise, an octave = one whole turn
-      c=between(hue(q,NOTES[f][2],t-HEARD),c,g);loud=mix(NOTES[f][4],v0,g)}}
+      
+      // sliding into the other mood, the ball goes dark on the first half of its way and comes up in its new colour on the second; otherwise the colours blend
+      const [was,dim]=moodOf(NOTES[f][2],t0,t-HEARD),turns=moodOf(NOTES[f][2],t0,t0)[0]!==warm,old=hue(q,was),plain=between(old,turns?c:hue(p,was),g);left=dim*(turns?mix(1,ramp(Math.abs(1-2*g)),K.mood):1);
+      c=turns&&K.mood>.002?between(plain,g<.5?old:c,K.mood):plain;loud=mix(NOTES[f][4],v0,g)}}
     // the swell at the start of a note; what is left of earlier ones carries over, so nothing jumps
     let pulse=0;for(let q=j,n=0;q>=0&&n<4;q=FROM[q],n++){const b=t-NOTES[q][2]-HEARD;if(b>0)pulse+=E(-b/.22)*(1-E(-b/(FROM[q]<0?.004:.03)))*CALM[q]*(FROM[q]<0?1:.7)}
     pulse=Math.min(1.1,pulse)*(calm?.3:1)*K.flare;
     const lv=loudness(i,t),bright=mix(1,.32+1.35*lv,K.loud),big=mix(1,.84+.32*lv,K.loud),fire=blaze(lv);
     const L=mix(.5,clamp((loud-45)/65,0,1),K.loud),open=f<0?1-E(-a/.012):1,out=E(-rel/.035);
-    const v=o.level*(.55+.6*L)*(.5+.75*pulse)*bright*open*out*fire;if(o.on&&!o.plain)landed[i].push({th,c,v:v*K.arcs}); // the arc goes out together with its ball
-    const x0=radius(i,t),far=g=>o.plain?x0+(f<0?stray(i,p):mix(stray(i,NOTES[f][1]),stray(i,p),g)):x0,way=q=>f<0?1:easeIn(clamp((a-q)/GLIDE[j]+1,0,1)),x=far(way(0)),I=(.4+.45*L)*o.light*o.level*(.72+.55*pulse)*bright*open*out;
+    const v=o.level*(.55+.6*L)*(.5+.75*pulse)*bright*open*out*fire;if(o.on&&!o.plain)landed[i].push({th,c,v:v*K.arcs*left}); // the arc goes out together with its ball
+    const x0=radius(i,t),far=g=>o.plain?x0+(f<0?stray(i,p):mix(stray(i,NOTES[f][1]),stray(i,p),g)):x0,way=q=>f<0?1:easeIn(clamp((a-q)/GLIDE[j]+1,0,1)),x=far(way(0)),I=left*(.4+.45*L)*o.light*o.level*(.72+.55*pulse)*bright*open*out;
     // the streak a gliding ball leaves: where it was over the last eighth of a second
     if(K.trails>.01&&f>=0){const was=q=>angle(NOTES[f][1])+(p-NOTES[f][1])*TAU/12*way(q),N=14,D=.13;
-      if(Math.abs(was(D)-was(0))>.01)for(let m=0;m<N;m++){const A=was(m/N*D),B=was((m+1)/N*D),xa=far(way(m/N*D)),xb=far(way((m+1)/N*D)),k=(1-m/N)**2*K.trails*Math.min(1.2,.35+I)*.8;shard(R.x+Math.cos(A)*xa*R.r,R.y+Math.sin(A)*xa*R.r,R.x+Math.cos(B)*xb*R.r,R.y+Math.sin(B)*xb*R.r,R.r*o.ball*.55*(1-.8*m/N),0,c,k)}}
-    (o.rhombus?rhombus:ball)(R.x+Math.cos(th)*x*R.r,R.y+Math.sin(th)*x*R.r,o.ball*big*R.r,I,(1.1+2.4*pulse)*(.7+.45*L)*o.light*o.white*.5*bright*open*out*o.level*mix(1,fire,.35),times(c,fire));
+      if(Math.abs(was(D)-was(0))>.01)for(let m=0;m<N;m++){const A=was(m/N*D),B=was((m+1)/N*D),xa=far(way(m/N*D)),xb=far(way((m+1)/N*D)),k=(1-m/N)**2*K.trails*left*Math.min(1.2,.35+I)*.8;shard(R.x+Math.cos(A)*xa*R.r,R.y+Math.sin(A)*xa*R.r,R.x+Math.cos(B)*xb*R.r,R.y+Math.sin(B)*xb*R.r,R.r*o.ball*.55*(1-.8*m/N),0,c,k)}}
+    (o.rhombus?rhombus:ball)(R.x+Math.cos(th)*x*R.r,R.y+Math.sin(th)*x*R.r,o.ball*big*R.r,I,left*(1.1+2.4*pulse)*(.7+.45*L)*o.light*o.white*.5*bright*open*out*o.level*mix(1,fire,.35),times(c,fire));
   }}
   for(let i=0;i<piece.gliders;i++)ring(INST[i],landed[i],radius(i,t));
   return lit}
@@ -403,7 +415,7 @@ function render(t){
   gl.enable(gl.BLEND);for(let i=6;i>1;i--)pass(P.up,T[i],T[i-1],u=>gl.uniform1f(u.g,.85));gl.disable(gl.BLEND);
   pass(P.out,T[0],null,u=>{gl.uniform1i(u.a,0);gl.uniform1i(u.b,1);gl.uniform1f(u.glow,K.glow);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T[1].t);gl.activeTexture(gl.TEXTURE0)});
   for(let i=0;i<12;i++)keyEls[i].classList.toggle('on',!!(lit>>i&1));
-  if(K.mood>.002||keyed){keyed=K.mood>.002;for(let i=0;i<12;i++){const c='#'+hue(i,-9,t-HEARD).map(v=>Math.round(clamp((v-.012)/.97,0,1)**(1/2.2)*255).toString(16).padStart(2,'0')).join('');if(c!==keyEls[i].tone)keyEls[i].style.setProperty('--c',keyEls[i].tone=c)}} // the names below the picture show the colours of the moment
+  if(K.mood>.002||keyed){keyed=K.mood>.002;const warm=piece.harm[chordAt(t-HEARD+.03)][2]<2;for(let i=0;i<12;i++){const c='#'+hue(i,warm).map(v=>Math.round(clamp((v-.012)/.97,0,1)**(1/2.2)*255).toString(16).padStart(2,'0')).join('');if(c!==keyEls[i].tone)keyEls[i].style.setProperty('--c',keyEls[i].tone=c)}} // the names below the picture show the colours of the moment
 }
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{T=[];setup()});
 
@@ -478,7 +490,7 @@ for(const [id,scale] of [['warm',WARM],['cold',COLD]])$(id).innerHTML=scale.map(
    goes, then each note of the chord from there */
 const written=p=>'FCGDAEB'[((p+1)%7+7)%7]+(p>5?'♯':'♭').repeat(Math.abs(Math.floor((p+1)/7))),rootAt=(key,root,kind)=>{const k='FCGDAEB'.indexOf(key[0])-1+7*((key[1]==='♯')-(key[1]==='♭'));let d=(((root*7-k)%12)+12)%12;if(d>(kind===3?10:6))d-=12;return k+d};
 const palNow=c=>{const [,root,kind,numeral,key]=c,at=rootAt(key,root,kind),notes=[[0,4,1],[0,4,1],[0,-3,1],[0,-3,-6]][kind].concat(/°7/.test(numeral)?-9:/7/.test(numeral)?-2:[]),el=$('now');
-  el.querySelector('b').innerHTML=sup(numeral);el.querySelector('small').textContent=key;el.querySelector('ol').innerHTML=notes.map(f=>{const p=((at+f)*7%12+12)%12;return dot(tone(c,p),written(at+f))}).join('')};
+  el.querySelector('b').innerHTML=sup(numeral);el.querySelector('small').textContent=key;el.querySelector('ol').innerHTML=notes.map(f=>{const p=((at+f)*7%12+12)%12;return dot(tone(kind<2,p),written(at+f))}).join('')};
 $('palb').onclick=()=>{menu(false);palNow(named);$('pal').showModal()};$('palx').onclick=()=>$('pal').close();
 $('pal').onclick=e=>{if(e.target===$('pal')){const b=$('pal').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('pal').close()}}; // a tap beside it closes it
 /* the chord of the moment beside the note names: its Roman numeral in the key around it, capitals for major, small letters for minor */
