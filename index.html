@@ -236,7 +236,7 @@ const MAX=60000,S=9,buf=new Float32Array(MAX*S);let n=0;
 function V(x,y,a,u,w,t,c,k){if(n>=MAX)return;const o=n++*S;buf[o]=x;buf[o+1]=y;buf[o+2]=a;buf[o+3]=u;buf[o+4]=w;buf[o+5]=t;buf[o+6]=c[0]*k;buf[o+7]=c[1]*k;buf[o+8]=c[2]*k}
 /* a shard of light from A to B, w = half width in px, taper 1 = pointed at both ends */
 function shard(x0,y0,x1,y1,w,t,c,k){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<1||k<.002)return;
-  const p=w+1.5,nx=-dy/l*p,ny=dx/l*p;
+  const p=w*2.3+1.5,nx=-dy/l*p,ny=dx/l*p;
   V(x0+nx,y0+ny,p,-1,w,t,c,k);V(x0-nx,y0-ny,-p,-1,w,t,c,k);V(x1+nx,y1+ny,p,1,w,t,c,k);
   V(x1+nx,y1+ny,p,1,w,t,c,k);V(x0-nx,y0-ny,-p,-1,w,t,c,k);V(x1-nx,y1-ny,-p,1,w,t,c,k)}
 
@@ -273,7 +273,7 @@ const between=(a,b,g)=>a.map((v,n)=>mix(v**(1/2.2),b[n]**(1/2.2),g)**2.2);
 const angle=p=>(p%12)*TAU/12-TAU/4; // C at 12 o'clock
 let R={x:0,y:0,r:1};
 /* ---- the rings: a faint line all the way round, and a short glowing arc centred on every ball, brightest at the ball and
-   tapering to nothing. Arcs that would overlap stop halfway between their two balls ---- */
+   tapering to nothing. Arcs that would overlap are shorter, and taper to nothing halfway between their two balls ---- */
 const ARC=o=>.44*(o.full??o.ring)**-.65; // half the arc's length in radians: 25 degrees each way outside, more on the small inner rings
 const SEG=360;
 const landed=Array.from({length:8},()=>[]);
@@ -293,12 +293,12 @@ const stray=(i,p)=>SHIFT(Math.floor(p/12)-1-piece.homes[i])*K.octave;
 /* the written loudness of player i at time t, 0..1 */
 function loudness(i,t){const c=DYN[i];let a=0,b=c.length;while(a<b){const k=a+b>>1;c[k][0]<=t?a=k+1:b=k}if(!a)return c[0][1];if(a===c.length)return c[a-1][1];const [x,p]=c[a-1],[y,q]=c[a];return y>x?mix(p,q,(t-x)/(y-x)):q}
 function ring(o,list,at){const q=R.r*at,g=.0085*(.35+.65*o.level)*K.rings+1e-5,thin=.8*Math.sqrt(o.thick),w0=Math.max(.8,R.r*.0022)*o.thick,reach=ARC(o);
-  const arc=(a,b,w,W,c,k,K)=>{const p=w+1.5,P=W+1.5,v=(t,e,w,k)=>V(R.x+Math.cos(t)*(q+e),R.y+Math.sin(t)*(q+e),e,0,w,0,c,k);v(a,-p,w,k);v(a,p,w,k);v(b,P,W,K);v(a,-p,w,k);v(b,P,W,K);v(b,-P,W,K)};
+  const arc=(a,b,w,W,c,k,K)=>{const p=w*2.3+1.5,P=W*2.3+1.5,v=(t,e,w,k)=>V(R.x+Math.cos(t)*(q+e),R.y+Math.sin(t)*(q+e),e,0,w,0,c,k);v(a,-p,w,k);v(a,p,w,k);v(b,P,W,K);v(a,-p,w,k);v(b,P,W,K);v(b,-P,W,K)};
   for(let s=0;s<SEG;s++)arc(s/SEG*TAU,(s+1)/SEG*TAU,thin,thin,[g,g,g*1.15],1,1);
   const best=new Map();for(const l of list){const b=best.get(l.th);if(!b||l.v>b.v)best.set(l.th,l)} // a repeated note counts once
   const all=[...best.values()];
   for(const l of all)for(const side of [-1,1]){let end=reach;for(const m of all)if(m!==l){const d=((m.th-l.th)*side%TAU+TAU)%TAU;end=Math.min(end,d/2)}
-    const N=24,full=w0*(1+2.2*Math.min(1.4,l.v)),f=x=>(1-(x/reach)**2)**1.5;
+    const N=24,full=w0*(1+2.2*Math.min(1.4,l.v)),f=x=>end?(1-(x/end)**2)**1.5:0;
     for(let s=0;s<N;s++){const a=s/N*end,b=(s+1)/N*end;arc(l.th+a*side,l.th+b*side,mix(thin,full,f(a)),mix(thin,full,f(b)),l.c,l.v*o.glow*f(a),l.v*o.glow*f(b))}}}
 /* the timpani stand well outside the winds, and their C is at the very top, so the orchestra needs more height than the other pieces */
 function layout(w,h){R={x:w/2,y:h/2,r:Math.max(1,Math.min(w*.38,h*(piece.orch?.333:.38)))}}
@@ -368,9 +368,9 @@ let P={},vao,vbo,fvao,fvbo,T=[],size=[0,0];
 function setup(){
   P.geo=prog(`layout(location=0)in vec2 p;layout(location=1)in vec4 q;layout(location=2)in vec3 c;uniform vec4 xf;out vec4 k;out vec3 col;void main(){k=q;col=c;vec2 s=p*xf.xy+xf.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0,1);}`,
   `in vec4 k;in vec3 col;out vec4 o;void main(){
-   float w=k.z*mix(1.,1.-abs(k.y),k.w),d=abs(k.x),e=clamp(w-d+.5,0.,1.)*clamp(w*1.6,0.,1.);
-   float spine=exp(-3.2*d/max(w,.6)),side=k.x>0.?.75:.38;            // two facets, one lit harder, and a bright spine
-   vec3 c=col*(side+1.5*spine);c+=dot(col,vec3(.34))*spine*spine*.55;o=vec4(c*e,1);}`);
+   // a line of light: brightest along the middle, falling away evenly to both sides, without an edge
+   float w=max(k.z*mix(1.,1.-abs(k.y),k.w),.01),d=abs(k.x),core=exp(-pow(d/max(w*.62,.62),2.)),skirt=exp(-pow(d/max(w,1.),2.)),fade=max(0.,1.-d/(w*2.3+1.5));
+   vec3 c=col*(1.6*core+.3*skirt)+dot(col,vec3(.34))*core*core*.4;o=vec4(c*smoothstep(0.,.35,fade)*min(1.,w*1.6),1);}`);
   P.fire=prog(`layout(location=0)in vec2 p;layout(location=1)in vec2 a;layout(location=2)in vec2 b;layout(location=3)in vec3 d;uniform vec4 xf;
    out vec2 u;flat out vec2 g;flat out vec3 c1;void main(){u=a;g=b;c1=d;vec2 s=p*xf.xy+xf.zw;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0,1);}`,
   // drawn in three parts, so that lights that overlap meet as lights do and none paints a dark rim on another. part 0 lets the arc melt away towards the middle of its ball.
@@ -386,7 +386,7 @@ function setup(){
      float b=max(0.,1.-r*r),q=max(0.,r-.9),win=max(0.,1.-r/7.),m=min(g.x,.6);win*=win*glow;
      vec3 halo=((c1*1.15+vec3(.1))*.3/(1.+q*q*1.1)+(vec3(.55)+c1*.7)*.42*exp(-q*3.))*g.y*win+c1*m*win*.75*(1./(1.+q*q*2.2)+exp(-q*3.));
      vec3 heart=(c1*max(0.,g.x*2.5+.9*min(g.x,.5)-1.5*m*glow)+(vec3(.95-.26*glow)+c1*(2.85-.64*glow))*g.y)*b*b;
-     lit(heart,halo,r<1.?max(1e-3,smoothstep(0.,.85,b)):0.);}`);
+     lit(heart,halo,1.-smoothstep(.45,1.45,r));}`);
   const q='out vec2 v;void main(){v=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(v*2.-1.,0,1);}';
   P.down=prog(q,'in vec2 v;out vec4 o;uniform sampler2D t;uniform vec2 px;void main(){o=.25*(texture(t,v+px*vec2(-1,-1))+texture(t,v+px*vec2(1,-1))+texture(t,v+px*vec2(-1,1))+texture(t,v+px));}');
   P.up=prog(q,'in vec2 v;out vec4 o;uniform sampler2D t;uniform vec2 px;uniform float g;void main(){vec4 s=texture(t,v)*4.;for(int i=-1;i<2;i+=2){s+=2.*(texture(t,v+px*vec2(i,0))+texture(t,v+px*vec2(0,i)));for(int j=-1;j<2;j+=2)s+=texture(t,v+px*vec2(i,j));}o=s/16.*g;}');
