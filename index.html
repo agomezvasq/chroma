@@ -262,7 +262,7 @@ const PIANO=[{name:'Treble'},{name:'Bass'}]; // middle C and up, and below it
 const DUO=[{name:'Violin',ring:1.15,glow:1.5,thick:1,light:3.2,white:1,ball:.046},{name:'Treble'},{name:'Bass'}]; // the violin glides on a ring of its own, around the piano's dots
 /* the orchestra is seated: strings in the middle, on the quartets' four rings drawn SEAT times as wide, then woodwinds and brass that glide too and stay dimmer than any string: none of them with an arc (plain), the woodwinds as thicker balls, the brass as rhombuses, and the percussion on the rim as squares, darkest of all */
 const SEAT=.58,ORCH=[...QUARTET.map((o,i)=>({...o,name:['Violins I','Violins II','Violas','Cellos and basses'][i],ring:o.ring*SEAT,full:o.ring,ball:o.ball*.78,light:o.light*.8,thick:o.thick*.8})),
-  {name:'Oboes',ring:.73,plain:true,thick:1,light:.2,white:.1,ball:.055},{name:'Bassoons',ring:.86,plain:true,thick:1,light:.155,white:.1,ball:.056},{name:'Horns',ring:.99,plain:true,rhombus:true,thick:1,light:.165,white:.1,ball:.057},{name:'Trumpets',ring:1.12,plain:true,rhombus:true,thick:1,light:.2,white:.1,ball:.055},{name:'Timpani',ring:1.37,light:.12,ball:.06}];
+  {name:'Oboes',ring:.73,plain:true,thick:1,light:.2,white:.1,ball:.055},{name:'Bassoons',ring:.86,plain:true,thick:1,light:.155,white:.1,ball:.056},{name:'Horns',ring:.99,plain:true,rhombus:true,thick:1,light:.165,white:.1,ball:.057},{name:'Trumpets',ring:1.12,plain:true,rhombus:true,thick:1,light:.2,white:.1,ball:.055},{name:'Timpani',ring:1.55,light:.12,ball:.06}];
 const SECTIONS=[['Strings',[0,1,2,3]],['Woodwinds',[4,5]],['Brass',[6,7]],['Timpani',[8]]].map(([name,who],i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed','true');
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+[4,6.5,8.8,11].map((r,k)=>`<circle cx="12" cy="12" r="${r}"${k===i?' class="me"':''}${k===3?` stroke-dasharray="${r*TAU/12*.5}"`:''}/>`).join('')+'</svg>';b.append(name);
   b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='false';b.setAttribute('aria-pressed',on);for(const k of who)ORCH[k].on=on};return b});
@@ -288,8 +288,8 @@ function ball(x,y,rad,I,hot,c,turn=0){if(fn+6>FMAX)return;const e=hot<0&&hot>-3?
   const cs=Math.cos(turn)*rad,sn=Math.sin(turn)*rad; // turned about its own middle
   for(const [u,v] of [[-e,-e],[e,-e],[e,e],[-e,-e],[e,e],[-e,e]])fbuf.set([x+u*cs-v*sn,y+u*sn+v*cs,u,v,I,hot,...c],fn++*FS)}
 
-/* a rhombus instead, for the brass: as tall as it is wide and always standing on its point. The shader knows it by a heat of -3 or less */
-const rhombus=(x,y,rad,I,hot,c)=>ball(x,y,rad,I,-3-hot,c);
+/* a rhombus instead, for the brass: as tall as it is wide, with one point towards the centre. The shader knows it by a heat of -3 or less */
+const rhombus=(x,y,rad,I,hot,c,th)=>ball(x,y,rad,I,-3-hot,c,th);
 
 /* ---- the picture depends only on t: a ball ignites on its ring at the instant its note sounds, burns there for as long
    as the note lasts, and goes out with it ---- */
@@ -341,7 +341,7 @@ function ring(o,list,at){const q=R.r*at,g=.0085*(.35+.65*o.level)*K.rings+1e-5,t
     const N=24,full=w0*(1+2.2*Math.min(1.4,l.v)),f=x=>end?(1-(x/end)**2)**1.5:0;
     for(let s=0;s<N;s++){const a=s/N*end,b=(s+1)/N*end;arc(l.th+a*side,l.th+b*side,mix(thin,full,f(a)),mix(thin,full,f(b)),l.c,l.v*o.glow*f(a),l.v*o.glow*f(b))}}}
 /* the timpani stand well outside the winds, and their C is at the very top, so the orchestra needs more height than the other pieces */
-function layout(w,h){R={x:w/2,y:h/2,r:Math.max(1,Math.min(w*.38,h*(piece.orch?.333:.38)))}}
+function layout(w,h){R={x:w/2,y:h/2,r:Math.max(1,Math.min(w*.38,h*(piece.orch?.297:.38)))}}
 /* loud notes burn brighter than the rest: extra light for a loudness of 0..1. Soft notes get none, a written forte (.8) about 3 times
    as much, fortissimo nearly 4. It scales the note's own colour, so a loud note gets stronger instead of whiter */
 const blaze=lv=>1+(2.8*clamp((lv-.4)/.55,0,1)**1.1)*K.loud,times=(c,k)=>k===1?c:c.map(v=>v*k);
@@ -392,7 +392,7 @@ function build(t){let lit=0;const E=Math.exp;for(const l of landed)l.length=0;
     // the streak a gliding ball leaves: where it was over the last eighth of a second
     if(K.trails>.01&&f>=0){const was=q=>angle(NOTES[f][1])+(p-NOTES[f][1])*TAU/12*way(q),N=14,D=.13;
       if(Math.abs(was(D)-was(0))>.01)for(let m=0;m<N;m++){const A=was(m/N*D),B=was((m+1)/N*D),xa=far(way(m/N*D)),xb=far(way((m+1)/N*D)),k=(1-m/N)**2*K.trails*Math.min(1.2,.35+I)*.8;shard(R.x+Math.cos(A)*xa*R.r,R.y+Math.sin(A)*xa*R.r,R.x+Math.cos(B)*xb*R.r,R.y+Math.sin(B)*xb*R.r,R.r*o.ball*.55*(1-.8*m/N),0,c,k)}}
-    (o.rhombus?rhombus:ball)(R.x+Math.cos(th)*x*R.r,R.y+Math.sin(th)*x*R.r,o.ball*big*R.r,I,(1.1+2.4*pulse)*(.7+.45*L)*o.light*o.white*.5*bright*open*out*o.level*mix(1,fire,.35),times(c,fire));
+    (o.rhombus?rhombus:ball)(R.x+Math.cos(th)*x*R.r,R.y+Math.sin(th)*x*R.r,o.ball*big*R.r,I,(1.1+2.4*pulse)*(.7+.45*L)*o.light*o.white*.5*bright*open*out*o.level*mix(1,fire,.35),times(c,fire),o.rhombus?th:0);
   }}
   for(let i=0;i<piece.gliders;i++)ring(INST[i],landed[i],radius(i,t));
   return lit}
