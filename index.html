@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ui{transition:opacity .7s}
 .quiet .ui{opacity:0}.quiet .ui,.waking .ui{pointer-events:none}
 /* the numeral of the moment, faint at the foot of the picture, while the controls are away */
-#ghost{position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:400 clamp(28px,5vmin,46px)/1.1 'Bodoni Moda',Didot,'Bodoni MT',serif;opacity:0;transition:opacity .7s;pointer-events:none}#ghost sup{font-size:.58em;line-height:0;vertical-align:.62em}.quiet #ghost.on{opacity:.5}
+#ghost{position:fixed;left:0;right:0;bottom:calc(min(84px,18vh) + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:400 clamp(28px,5vmin,46px)/1.1 'Bodoni Moda',Didot,'Bodoni MT',serif;opacity:0;transition:opacity .7s;pointer-events:none}#ghost sup{font-size:.58em;line-height:0;vertical-align:.62em}.quiet #ghost.on{opacity:.5}
 .quiet{cursor:none}
 .quiet .ui:has(:focus-visible){opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.ui,#ghost{transition:none}}
