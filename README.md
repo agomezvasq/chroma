@@ -11,7 +11,7 @@ One page, `index.html`, plus one MP3 per piece next to it.
 ## Credits
 
 - Scores: CCARH MuseData; Mutopia Project; OpenScore String Quartets (CC0); Breitkopf & Härtel, 1878, 1879 and 1882
-- Piano Sonata No. 14, Adagio: score by Craig Stuart Sapp, CC BY-NC-SA 4.0 (non-commercial use only)
+- Piano Sonatas No. 9 (Andante con espressione) and No. 14 (Adagio): scores by Craig Stuart Sapp, CC BY-NC-SA 4.0 (non-commercial use only)
 - Linz Symphony: MIDI files from calvinlchen/classical-music-ml-generator on GitHub
 - Strings and orchestra: Sonatina Symphonic Orchestra, CC Sampling Plus 1.0
 - Piano: Salamander Grand by Alexander Holm, CC BY 3.0
