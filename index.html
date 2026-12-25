@@ -262,7 +262,7 @@ const PIANO=[{name:'Treble'},{name:'Bass'}]; // middle C and up, and below it
 const DUO=[{name:'Violin',ring:1.15,glow:1.5,thick:1,light:3.2,white:1,ball:.046},{name:'Treble'},{name:'Bass'}]; // the violin glides on a ring of its own, around the piano's dots
 /* the orchestra is seated: strings in the middle, on the quartets' four rings drawn SEAT times as wide, then woodwinds and brass that glide too and stay dimmer than any string: none of them with an arc (plain), the woodwinds as thicker balls, the brass as rhombuses, and the percussion on the rim as squares, darkest of all */
 const SEAT=.58,ORCH=[...QUARTET.map((o,i)=>({...o,name:['Violins I','Violins II','Violas','Cellos and basses'][i],ring:o.ring*SEAT,full:o.ring,ball:o.ball*.78,light:o.light*.8,thick:o.thick*.8})),
-  {name:'Oboes',ring:.73,plain:true,thick:1,light:.2,white:.1,ball:.055},{name:'Bassoons',ring:.86,plain:true,thick:1,light:.155,white:.1,ball:.056},{name:'Horns',ring:.99,plain:true,rhombus:true,thick:1,light:.165,white:.1,ball:.057},{name:'Trumpets',ring:1.12,plain:true,rhombus:true,thick:1,light:.2,white:.1,ball:.055},{name:'Timpani',ring:1.55,light:.12,ball:.06}];
+  {name:'Oboes',ring:.73,plain:true,thick:1,light:.2,white:.1,ball:.055},{name:'Bassoons',ring:.86,plain:true,thick:1,light:.155,white:.1,ball:.056},{name:'Horns',ring:.99,plain:true,rhombus:true,thick:1,light:.165,white:.1,ball:.057},{name:'Trumpets',ring:1.12,plain:true,rhombus:true,thick:1,light:.2,white:.1,ball:.055},{name:'Timpani',ring:1.45,light:.12,ball:.06}];
 const SECTIONS=[['Strings',[0,1,2,3]],['Woodwinds',[4,5]],['Brass',[6,7]],['Timpani',[8]]].map(([name,who],i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed','true');
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+[4,6.5,8.8,11].map((r,k)=>`<circle cx="12" cy="12" r="${r}"${k===i?' class="me"':''}${k===3?` stroke-dasharray="${r*TAU/12*.5}"`:''}/>`).join('')+'</svg>';b.append(name);
   b.onclick=()=>{const on=b.getAttribute('aria-pressed')==='false';b.setAttribute('aria-pressed',on);for(const k of who)ORCH[k].on=on};return b});
@@ -341,7 +341,7 @@ function ring(o,list,at){const q=R.r*at,g=.0085*(.35+.65*o.level)*K.rings+1e-5,t
     const N=24,full=w0*(1+2.2*Math.min(1.4,l.v)),f=x=>end?(1-(x/end)**2)**1.5:0;
     for(let s=0;s<N;s++){const a=s/N*end,b=(s+1)/N*end;arc(l.th+a*side,l.th+b*side,mix(thin,full,f(a)),mix(thin,full,f(b)),l.c,l.v*o.glow*f(a),l.v*o.glow*f(b))}}}
 /* the timpani stand well outside the winds, and their C is at the very top, so the orchestra needs more height than the other pieces */
-function layout(w,h){R={x:w/2,y:h/2,r:Math.max(1,Math.min(w*.38,h*(piece.orch?.297:.38)))}}
+function layout(w,h){R={x:w/2,y:h/2,r:Math.max(1,Math.min(w*.38,h*(piece.orch?.316:.38)))}}
 /* loud notes burn brighter than the rest: extra light for a loudness of 0..1. Soft notes get none, a written forte (.8) about 3 times
    as much, fortissimo nearly 4. It scales the note's own colour, so a loud note gets stronger instead of whiter */
 const blaze=lv=>1+(2.8*clamp((lv-.4)/.55,0,1)**1.1)*K.loud,times=(c,k)=>k===1?c:c.map(v=>v*k);
