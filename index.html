@@ -269,7 +269,7 @@ if(FX.mood.on&&FX.num.on){FX.num.on=false;K.num=0}
 /* ---- one set of circles for everybody: every octave has its ring, lowest in the centre, and the angle is the note, so a pitch has one place no matter who plays it.
    What tells the players apart is the kind of light. A string is an arc: arc = how thick it is, more for each lower part, glow = how bright. For the winds, light = how bright the balls are, white = how white-hot they burn (low = pure colour), ball = their radius ---- */
 let INST; // the players of the chosen piece
-const VIOLIN={glow:3,arc:2,light:3.2,white:1,ball:.04},QUARTET=[{name:'Violin I',...VIOLIN},{name:'Violin II',...VIOLIN},{name:'Viola',glow:1.05,arc:3.2,light:.62,white:.2,ball:.064},{name:'Cello',glow:.8,arc:5,light:.36,white:.12,ball:.08}];
+const VIOLIN={glow:3,arc:2,light:3.2,white:1,ball:.04},QUARTET=[{name:'Violin I',...VIOLIN},{name:'Violin II',...VIOLIN},{name:'Viola',glow:1.05,arc:3,light:.62,white:.2,ball:.064},{name:'Cello',glow:.8,arc:4.45,light:.36,white:.12,ball:.08}];
 const PIANO=[{name:'Treble'},{name:'Bass'}]; // middle C and up, and below it
 const DUO=[{name:'Violin',glow:3.5,arc:2,light:3.2,white:1,ball:.046},{name:'Treble'},{name:'Bass'}]; // the violin glides over the piano's keys
 /* the orchestra: strings as in the quartets, then woodwinds and brass that glide too and stay dimmer than any string, none of them an arc (plain), the woodwinds as balls, the brass as rhombuses, and the timpani as squares, darkest of all */
@@ -325,13 +325,13 @@ return[FROM,NEXT,GLIDE]}
 const angle=p=>(p%12)*TAU/12-TAU/4; // C at 12 o'clock
 let R={x:0,y:0,r:1};
 /* ---- the rings: a faint line round the circle, broken between the notes, and a short glowing arc centred on every note of a string player, brightest in the middle.
-   Arcs that would overlap are shorter, and end halfway between their two notes ---- */
+   No light but the timpani ever changes shape: an arc is only longer or shorter with its ring ---- */
 const ARC=TAU/24; // half an arc: every arc is a twelfth of the circle, exactly the room of its own note, so neighbouring notes meet but never overlap
 const landed=Array.from({length:8},()=>[]);
 /* the ring of each octave, as a fraction of the picture. Only the octaves this piece plays get one, and they fill the space between them, with a little more room between 3 and 4, at middle C, where the piano's hands part.
-   The lowest ring stays wider for strings, whose arcs need the length to show how thick they are */
+   The lowest ring stays wider for strings: it has just the room for the cello's arc at its full thickness, so no arc ever has to change with the octave */
 function spread(NOTES){let a=9,b=0;for(const x of NOTES){const o=Math.floor(x[1]/12)-1;a=Math.min(a,o);b=Math.max(b,o)}
-  const steps=[0];for(let o=a+1;o<=b;o++)steps.push(steps[steps.length-1]+(o===4?1.4:1));const low=piece.piano?.26:.36,all=steps[steps.length-1]||1,rings=[];steps.forEach((x,k)=>rings[a+k]=mix(low,1.22,x/all));return rings}
+  const steps=[0];for(let o=a+1;o<=b;o++)steps.push(steps[steps.length-1]+(o===4?1.4:1));const low=piece.piano?.26:.4,all=steps[steps.length-1]||1,rings=[];steps.forEach((x,k)=>rings[a+k]=mix(low,1.22,x/all));return rings}
 const place=p=>piece.rings[Math.floor(p/12)-1];
 /* the written loudness of player i at time t, 0..1 */
 function loudness(i,t){const c=DYN[i];let a=0,b=c.length;while(a<b){const k=a+b>>1;c[k][0]<=t?a=k+1:b=k}if(!a)return c[0][1];if(a===c.length)return c[a-1][1];const [x,p]=c[a-1],[y,q]=c[a];return y>x?mix(p,q,(t-x)/(y-x)):q}
@@ -340,12 +340,12 @@ function arc(q,a,b,w,W,c,k,K){const p=w*2.3+1.5,P=W*2.3+1.5,v=(t,e,w,k)=>V(R.x+M
 /* the faint outline of the octaves this piece uses, in twelve pieces, one for each note, with a thin dark gap between them that never gets too small to see */
 function outlines(){if(K.rings<.01)return;const g=.0085*K.rings,c=[g,g,g*1.15],N=30;
   for(const at of piece.rings)if(at){const q=at*R.r,half=TAU/24-Math.max(.0125,R.r*.0065/q);for(let k=0;k<12;k++)for(let s=0;s<N;s++)arc(q,k*TAU/12+(s/N*2-1)*half,k*TAU/12+((s+1)/N*2-1)*half,1,1,c,1,1)}}
-function strokes(o,list){const w0=Math.max(.5,R.r*.00234)*o.arc;
+function strokes(o,list){const full=R.r*.0117*o.arc;
   const best=new Map();for(const l of list){const k=l.th+' '+l.x,b=best.get(k);if(!b||l.v>b.v)best.set(k,l)} // a repeated note counts once
   const all=[...best.values()];
-  for(const l of all)for(const side of [-1,1]){const q=R.r*l.x;let end=ARC;for(const m of all)if(m!==l&&Math.abs(m.x-l.x)<.06){const d=((m.th-l.th)*side%TAU+TAU)%TAU;end=Math.min(end,d/2)}
+  for(const l of all)for(const side of [-1,1]){const q=R.r*l.x;const end=ARC;
     // like a stroke of the bow: it swells to the middle, which is the note, and thins out to nothing at the edges of its room. Each player's arc has one width; loudness only changes how bright it is
-    const N=20,room=end*q,full=Math.min(w0*5,room*.45),wide=x=>1-x*x,f=x=>wide(x)**.7;
+    const N=20,room=end*q,wide=x=>1-x*x,f=x=>wide(x)**.7;
     if(room>.5)for(let s=0;s<N;s++){const a=s/N,b=(s+1)/N;arc(q,l.th+a*end*side,l.th+b*end*side,full*wide(a)+.25,full*wide(b)+.25,l.c,l.v*o.glow*f(a),l.v*o.glow*f(b))}}}
 function layout(w,h){R={x:w/2,y:h/2,r:Math.max(1,Math.min(w,h)*.33)}}
 /* loud notes burn brighter than the rest: extra light for a loudness of 0..1. Soft notes get none, a written forte (.8) about 3 times
@@ -353,17 +353,17 @@ function layout(w,h){R={x:w/2,y:h/2,r:Math.max(1,Math.min(w,h)*.33)}}
 const blaze=lv=>1+(2.8*clamp((lv-.4)/.55,0,1)**1.1)*K.loud,times=(c,k)=>k===1?c:c.map(v=>v*k);
 /* ---- the piano: one ring per octave, lowest innermost, all of a fixed size; the angle is the note, as in the quartets. Every key
    shows its grey dot, twelve to a ring; the three outer rings are the treble, from middle C up, the three inner ones the bass, with a wide gap between. Nothing travels: a light comes on where its key is, dims while it is held and goes out when let go.
-   Per octave 1 to 6: the ball's radius, its light and how white-hot it burns ---- */
-const OCT=[,[.056,.62,.15],[.054,.78,.22],[.052,1.02,.34],[.046,2.3,.7],[.042,2.7,.85],[.039,2.7,.9]],GREY=[.95,.95,1];
+   KEY is the ball's radius, the same for every key. Per octave 1 to 6: its light and how white-hot it burns ---- */
+const KEY=.047,OCT=[,[.62,.15],[.78,.22],[1.02,.34],[2.3,.7],[2.7,.85],[2.7,.9]],GREY=[.95,.95,1];
 const STRUCK=.012; // a piano is heard almost at once
 function buildPiano(t){const base=piece.gliders,HEARD=STRUCK;let lit=0;const E=Math.exp,put=(p,...a)=>{const th=angle(p),q=place(p)*R.r;ball(R.x+Math.cos(th)*q,R.y+Math.sin(th)*q,...a)};
   if(K.rings>.01)for(let p=12;p<108;p++)if(place(p))put(p,Math.max(2,R.r*.0165),.11*K.rings*(.3+.7*INST[base+(p<60?1:0)].level),-1,GREY);
-  for(let j=first(t-9);j<NOTES.length&&NOTES[j][2]+HEARD<=t;j++){const [i,p,t0,d,v0]=NOTES[j];if(i<base)continue;const o=INST[i],[size,light,white]=OCT[Math.floor(p/12)-1],a=t-t0-HEARD,rel=Math.max(0,a-Math.max(d,HOLD));if(rel>.2||o.level<.01)continue;
+  for(let j=first(t-9);j<NOTES.length&&NOTES[j][2]+HEARD<=t;j++){const [i,p,t0,d,v0]=NOTES[j];if(i<base)continue;const o=INST[i],[light,white]=OCT[Math.floor(p/12)-1],a=t-t0-HEARD,rel=Math.max(0,a-Math.max(d,HOLD));if(rel>.2||o.level<.01)continue;
     if(a<d&&o.on)lit|=1<<p%12;
     const pulse=E(-a/.22)*(1-E(-a/.004))*CALM[j]*(calm?.3:1)*K.flare,lv=loudness(i,t0),L=mix(.5,clamp((v0-36)/55,0,1),K.loud);
     const fade=mix(1,.3+.7*E(-a/mix(2.4,1.1,clamp((p-32)/57,0,1))),K.fade),b=mix(1,.4+1.2*lv,K.loud)*fade*(1-E(-a/.012))*E(-rel/.035)*o.level;
     const look=lookAt(t0,t0+d,t-HEARD);
-    put(p,size*R.r,(.4+.45*L)*light*(.72+.55*pulse)*b,(1.1+2.4*pulse)*(.7+.45*L)*light*white*.5*b*mix(1,blaze(lv),.35),times(hue(p,look),blaze(lv)))}
+    put(p,KEY*R.r,(.4+.45*L)*light*(.72+.55*pulse)*b,(1.1+2.4*pulse)*(.7+.45*L)*light*white*.5*b*mix(1,blaze(lv),.35),times(hue(p,look),blaze(lv)))}
   return lit}
 /* ---- percussion, here the timpani: struck, so as at the piano nothing travels. Each stroke is a dark, soft, rounded square at the place of its note
    (a ball with heat -2), turned so that one side faces the centre, that grows and fades from the moment of the stroke, so the drums mark the beat without competing with the melody ---- */
@@ -569,7 +569,7 @@ $('palb').onclick=()=>{menu(false);const num=FX.num.on;$('palnum').hidden=!num;$
 /* the legend: one row for each kind of light in this piece, drawn like the light itself. White, because the colour belongs to the note */
 const leaf=(w,h,o)=>`<path opacity="${o}" d="M${-w} 3Q0 ${3-h*1.25} ${w} 3Q0 ${3+h*.55-3} ${-w} 3Z"/>`,LEGEND={
   va:['Viola','A thicker arc',leaf(28,14,.6)],vc:['Cello','The thickest arc',leaf(24,23,.55)],
-  vn:['Violin','An arc that glides from note to note',leaf(32,8,1)],tr:['Treble','Piano keys from middle C up: bright balls on the three outer rings','<circle r="8"/>'],ba:['Bass','Piano keys below middle C: bigger, dimmer balls on the three inner rings','<circle r="10.5" opacity=".55"/>'],
+  vn:['Violin','An arc that glides from note to note',leaf(32,8,1)],tr:['Treble','Piano keys from middle C up: bright balls on the three outer rings','<circle r="9"/>'],ba:['Bass','Piano keys below middle C: the same balls, dimmer, on the three inner rings','<circle r="9" opacity=".45"/>'],
   vv:['Violins','Slim arcs',leaf(32,8,1)],vs:['Violas','Thicker arcs',leaf(28,14,.6)],cb:['Cellos and basses','The thickest arcs',leaf(24,23,.55)],
   ww:['Oboes and bassoons','Balls. The bassoons play lower, so they are nearer the centre','<circle r="10" opacity=".5"/>'],br:['Horns and trumpets','Rhombuses with a point towards the centre','<path opacity=".5" d="M0-13 13 0 0 13-13 0Z"/>'],ti:['Timpani','Dark, soft squares that grow and fade with each stroke','<rect opacity=".24" x="-14" y="-14" width="28" height="28" rx="8"/>']};
 const map=()=>$('where').firstChild.innerHTML=piece.rings.filter(Boolean).map(q=>`<circle r="${q*48}"/>`).join('')+NAMES.map((x,i)=>{const a=(i/12-.25)*TAU;return `<text x="${Math.cos(a)*68}" y="${Math.sin(a)*68}">${x}</text>`}).join('');
