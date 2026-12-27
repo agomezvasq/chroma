@@ -4,7 +4,7 @@ Mozart as moving light: every note is a coloured light with its own place, drive
 
 Live at https://agomezvasq.github.io/chroma/
 
-![Four glowing arcs, one for each player of the string quartet](screenshot.jpg)
+![Four rings with a glowing ball for each player of the string quartet](screenshot.jpg)
 
 One page, `index.html`, plus one MP3 per piece next to it.
 
