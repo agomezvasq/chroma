@@ -435,7 +435,7 @@ function build(t){let lit=0;const E=Math.exp;for(const l of landed)l.length=0;
 let whole=0,chosenAt=0; // how much of it is showing, and when the piece was chosen
 function buildWhole(age){const all=piece.all??=(()=>{const m=new Map(),heard={};let top=0;for(const [i,p,t0,d] of NOTES){const k=i+' '+p,x=m.get(k)??{i,p,sum:0},n=numeralOf(piece.harm[chordAt(t0+.03)]);x.sum+=Math.min(d,2);(heard[p]??=Array(24).fill(0))[n]+=d;m.set(k,x);top=Math.max(top,x.sum)}
     const a=[...m.values()].sort((x,y)=>x.p-y.p);for(const x of a){x.w=.15+.85*Math.sqrt(x.sum/top);x.c=NUMLIGHT[heard[x.p].indexOf(Math.max(...heard[x.p]))]}return a})(),lo=all[0].p,hi=all[all.length-1].p,arcs=INST.map(()=>[]);let lit=0;
-  for(const {i,p,w,c} of all){const o=INST[i],come=calm?1:clamp((age-.3*(p-lo)/(hi-lo))/.18,0,1),k=.45*whole*o.level*w*come*come*(3-2*come);if(k<.004)continue;
+  for(const {i,p,w,c} of all){const o=INST[i],come=calm?1:clamp((age-.3*(p-lo)/(hi-lo))/.18,0,1),k=.68*whole*o.level*w*come*come*(3-2*come);if(k<.004)continue;
     if(o.on)lit|=1<<p%12;const th=angle(p),x=place(p)*R.r,X=R.x+Math.cos(th)*x,Y=R.y+Math.sin(th)*x;
     if(o.arc)arcs[i].push({th,x:place(p),c,v:.5*k});
     else if(o.plain)(o.hexagon?hexagon:ball)(X,Y,o.ball*R.r,o.light*k*(o.ball>.1?.9:.58),o.light*k*(o.ball>.1?.1:.07),c,o.hexagon?th:0);
