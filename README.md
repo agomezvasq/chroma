@@ -1,10 +1,10 @@
 # Chroma
 
-Mozart as moving light: each player is a coloured ball on its own ring, driven by MIDI.
+Mozart as moving light: every note is a coloured light with its own place, driven by MIDI. Each ring is an octave, and the shape of the light tells you the instrument.
 
 Live at https://agomezvasq.github.io/chroma/
 
-![Four rings with a glowing ball for each player of the string quartet](screenshot.jpg)
+![Four glowing arcs, one for each player of the string quartet](screenshot.jpg)
 
 One page, `index.html`, plus one MP3 per piece next to it.
 
