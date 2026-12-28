@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chroma</title>
 <meta name="claude:search" content="A light show for Mozart: String Quartets Nos. 16, 11, 19 (Dissonance) and 2, Piano Sonatas Nos. 14 and 9, the violin and piano variations on Hélas, j’ai perdu mon amant, the Andante of Piano Quartet No. 1, the Adagio of the Gran Partita, Horn Concerto No. 3, two movements of the Linz Symphony, and the Andante cantabile of the Jupiter Symphony. On black, strings are coloured arcs and woodwinds coloured balls gliding round one ring per octave, trumpets are hexagons; piano keys light up in place and timpani are squares. Direction and colour are the note. Press play, scrub, go full screen, or switch instruments and effects off. A music visualizer driven by MIDI.">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f3f1ee;--dim:#a19d98}
 *{box-sizing:border-box;min-width:0}
@@ -111,8 +111,33 @@ h1{font:400 clamp(30px,3.6vw,46px)/1.05 'Bodoni Moda',Didot,'Bodoni MT',serif;ma
 .seg span{display:grid;place-items:center;height:42px;padding:0 4px;text-align:center;font-size:14px;line-height:1.15;color:#c9c5c0}.seg label:hover span{color:#fff}.seg input:checked+span{background:#fff;color:#000}.seg input:focus-visible+span{outline:2px solid #fff;outline-offset:3px}#looktext{min-height:58px}
 #fx button{height:44px;color:var(--dim)}#fx button:hover{color:#fff}
 @media(max-width:760px){#tabs{margin-bottom:0}#pieces{gap:18px}#names.two{justify-content:flex-start;gap:24px}#fx{bottom:70px}}@media(max-height:480px){#pieces button{height:32px}#fx{bottom:60px;max-height:calc(100vh - 70px)}}
+/* the About screen: its measures are the same in all of Andrés' projects, its look is this project's */
+#corner{position:fixed;top:env(safe-area-inset-top,0px);right:clamp(16px,3vw,40px)}#infob{height:44px;color:var(--dim)}#infob:hover{color:#fff}
+#info{--line:rgba(255,255,255,.2);--soft:#242120;width:min(660px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 70px);margin:auto;padding:32px 40px 30px;overflow-y:auto;overscroll-behavior:contain;text-align:left;
+  color:var(--ink);background:rgba(13,12,12,.52);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:9px}
+#info::backdrop{background:rgba(0,0,0,.62)}
+#info[open]{animation:rise .42s cubic-bezier(.2,.9,.3,1)}#info[open]::backdrop{animation:dim .42s}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.94)}}@keyframes dim{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#info[open],#info[open]::backdrop{animation:none}}
+#infox{position:absolute;top:18px;right:18px;width:38px;height:38px;display:grid;place-items:center;border-radius:9px}#infox:hover{background:var(--soft)}#infox svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+#info header{display:flex;flex-wrap:wrap;align-items:center;gap:34px}#emblem{flex:none;width:200px;height:200px;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 88%,transparent);mask:radial-gradient(closest-side,#000 88%,transparent)}
+#info h2{margin:0;font:600 64px/1 'Bodoni Moda',Didot,'Bodoni MT',serif;letter-spacing:-.05em}#info header p{margin:8px 0 0;font-size:17px;color:var(--dim)}
+#facts{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:28px;margin:22px 0 0;font-size:16px;line-height:1.35}#facts dt,#facts dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}#facts dt{color:var(--dim)}#facts dd{font-weight:500;font-variant-numeric:tabular-nums}
+#works{margin:20px 0 0;padding:18px 20px;border-radius:20px;background:var(--soft);font-size:16px;line-height:1.5}#works[hidden]{display:none}
+#acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}#acts>*{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:22px;font-size:16px;font-weight:600;color:var(--ink);background:var(--soft);text-decoration:none;white-space:nowrap}#acts>*:hover{background:#34312f}
+#acts>:first-child{color:#0d0c0c;background:var(--ink)}#acts>:first-child:hover{background:#fff}
+#by{margin:22px 0 0;font-size:15px;color:var(--dim)}#by a{color:var(--ink);font-weight:600;text-decoration:underline 1px;text-underline-offset:3px}
 </style>
 <div id="fx" hidden role="group" aria-label="Effects"></div>
+<div id="corner" class="ui"><button id="infob" aria-haspopup="dialog">About</button></div>
+<dialog id="info" aria-labelledby="infoh">
+  <button id="infox" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+  <header><canvas id="emblem" width="400" height="400" role="img" aria-label="Every note of the current piece on its rings"></canvas><div><h2 id="infoh">Chroma</h2><p>Version 1.0</p></div></header>
+  <dl id="facts"></dl>
+  <p id="works" hidden>Every note becomes a light. Each ring is an octave, and the pitch sets the place on the ring and the colour. The loudness sets the brightness, and the instrument sets the shape. The sound is made from the same notes with recorded instruments, so light and music stay together.</p>
+  <div id="acts"><button id="worksb" aria-expanded="false" aria-controls="works">How it works</button><a href="https://github.com/agomezvasq/chroma" target="_blank" rel="noopener">View the code</a></div>
+  <p id="by">A light show for Mozart’s music. By <a href="https://byandr.es" target="_blank" rel="noopener">Andrés Gómez</a>.</p>
+</dialog>
 <dialog id="who" class="guide" aria-labelledby="whoh">
   <button id="whox">Close</button>
   <h2 id="whoh">Legend</h2>
@@ -512,13 +537,25 @@ function target(w,h){const t=gl.createTexture(),f=gl.createFramebuffer();gl.bind
   hdr?gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null):gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
   gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
-function pass(pr,src,dst,set){gl.useProgram(pr.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);if(pr.u.px)gl.uniform2f(pr.u.px,1/src.w,1/src.h);set&&set(pr.u);gl.drawArrays(gl.TRIANGLES,0,3)}
+function pass(pr,src,dst,set){gl.useProgram(pr.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:T[0].w,dst?dst.h:T[0].h);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);if(pr.u.px)gl.uniform2f(pr.u.px,1/src.w,1/src.h);set&&set(pr.u);gl.drawArrays(gl.TRIANGLES,0,3)}
 
+let mini=[]; // the drawing surfaces of the small picture on the About screen
 let inset=null,detail=1; // detail drops a step at a time if this device can't keep up
 function render(t){
   const cw=innerWidth,ch=innerHeight,dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(2.8e6/(cw*ch)))*detail,W=Math.round(cw*dpr),H=Math.round(ch*dpr);
   if(W!==size[0]||H!==size[1]){size=[W,H];cv.width=W;cv.height=H;T.forEach(o=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)});T=[target(W,H)];for(let i=1;i<7;i++)T.push(target(Math.max(2,W>>i),Math.max(2,H>>i)))}
-  layout(W,(ch-inset)*dpr);
+  layout(W,(ch-inset)*dpr);paint(t,W,H);
+}
+/* the About screen shows every note of the piece on its rings, and over it the lights of the moment */
+function emblem(t){const c=$('emblem'),px=Math.min(c.width,cv.width,cv.height);if(!size[0]||px<2)return;
+  if(mini[0]?.w!==px){mini.forEach(o=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)});mini=[];for(let i=0;i<7;i++)mini.push(target(Math.max(2,px>>i),Math.max(2,px>>i)))}
+  const kept=[T,whole,chosenAt];T=mini;whole=1;chosenAt=infoAt;layout(px,px);
+  // as large as fits, whichever rings the piece uses, and moved so that its leftmost light stands above the text below
+  const reach=(p,i)=>place(p)+(INST[i].arc?0:(INST[i].ball||KEY)*2);if(!piece.span){let far=0,left=0;for(const [i,p] of NOTES){const q=reach(p,i),h=INST[i].arc?ARC*.8:0;far=Math.max(far,q);for(const a of [-h,0,h])left=Math.min(left,Math.cos(angle(p)+a)*q)}piece.span=[far,left]}
+  const [far,left]=piece.span;R.r=px*.455/far;c.style.marginLeft=-(100+left*91/far).toFixed(1)+'px';paint(t,px,px,true);[T,whole,chosenAt]=kept;
+  c.getContext('2d').drawImage(cv,0,cv.height-px,px,px,0,0,c.width,c.height)}
+let infoAt=0;
+function paint(t,W,H,small){
   n=fn=0;let lit=0;if(piece.gliders)lit|=build(t);if(piece.piano)lit|=buildPiano(t);if(INST[8])lit|=buildDrums(t);if(whole>.004)lit|=buildWhole((performance.now()-chosenAt)/1000);
   gl.disable(gl.DEPTH_TEST);gl.useProgram(P.geo.p);gl.bindFramebuffer(gl.FRAMEBUFFER,T[0].f);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
@@ -527,12 +564,13 @@ function render(t){
   gl.useProgram(P.geo.p);gl.uniform4f(P.geo.u.xf,1/W,1/H,0,0);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf,0,n*S);gl.drawArrays(gl.TRIANGLES,0,n);
   lights(1);gl.bindVertexArray(null);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.BLEND);for(let i=1;i<7;i++)pass(P.down,T[i-1],T[i]);
-  gl.enable(gl.BLEND);for(let i=6;i>1;i--)pass(P.up,T[i],T[i-1],u=>gl.uniform1f(u.g,.85));gl.disable(gl.BLEND);
+  gl.enable(gl.BLEND);for(let i=small?3:6;i>1;i--)pass(P.up,T[i],T[i-1],u=>gl.uniform1f(u.g,.85));gl.disable(gl.BLEND);
   pass(P.out,T[0],null,u=>{gl.uniform1i(u.a,0);gl.uniform1i(u.b,1);gl.uniform1f(u.glow,K.glow);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T[1].t);gl.activeTexture(gl.TEXTURE0)});
+  if(small)return;
   for(let i=0;i<12;i++)keyEls[i].classList.toggle('on',!!(lit>>i&1));
   if(K.num>.002||keyed){keyed=K.num>.002;const h=piece.harm[chordAt(t-HEARD+.03)],look=numeralOf(h);for(let i=0;i<12;i++){const c='#'+hue(i,look).map(v=>Math.round(clamp((v-.012)/.97,0,1)**(1/2.2)*255).toString(16).padStart(2,'0')).join('');if(c!==keyEls[i].tone)keyEls[i].style.setProperty('--c',keyEls[i].tone=c)}} // the names below the picture show the colours of the moment
 }
-cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{T=[];setup()});
+cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{T=[];mini=[];setup()});
 
 /* ---- playing ---- */
 const PRE=.8,START=.1; // the recording opens with PRE seconds of silence; playing begins START seconds before the first note
@@ -619,7 +657,7 @@ for(const e of ['pointerup','pointercancel'])addEventListener(e,()=>{if(pressHid
 cv.onclick=()=>{if(!$('fx').hidden){menu(false);return}if(matchMedia('(pointer:coarse)').matches){lastMove=pressHidden?performance.now():-1e9}else playing||want?stop():play()};
 for(const e of ['pointermove','pointerdown','keydown'])addEventListener(e,v=>{if(e!=='keydown'){mouse.x=v.clientX;mouse.y=v.clientY}
   if(e==='pointermove'&&still&&Math.hypot(mouse.x-still.x,mouse.y-still.y)<12)return;still=null;if(e!=='pointerdown'||!matchMedia('(pointer:coarse)').matches)lastMove=performance.now()});
-addEventListener('keydown',e=>{if($('who').open)return;if(e.key==='Escape'&&!$('fx').hidden){menu(false);$('fxb').focus();return}
+addEventListener('keydown',e=>{if($('who').open||$('info').open)return;if(e.key==='Escape'&&!$('fx').hidden){menu(false);$('fxb').focus();return}
   if(e.target.closest('button,#fx')&&(e.key===' '||e.key==='Enter'))return;
   if(e.key===' '){e.preventDefault();playing||want?stop():play()}
   else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target!==$('seek'))seek(clock+(e.key==='ArrowRight'?5:-5));
@@ -637,7 +675,7 @@ const palNow=c=>{const [,root,kind,numeral,key]=c,at=rootAt(key,root,kind),notes
   el.querySelector('b').innerHTML=sup(numeral);el.querySelector('small').textContent=key;el.querySelector('ol').innerHTML=notes.map(f=>{const p=((at+f)*7%12+12)%12;return dot(NUMERAL[numeralOf(c)],written(at+f))}).join('')};
 const tellColours=()=>{const num=FX.num.on;$('palnote').hidden=num;$('palnum').hidden=$('palchord').hidden=!num;palNow(named)};
 const tell=()=>{const pal=$('tell-pal').checked;$('whos').hidden=pal;$('pal').hidden=!pal;if(pal)tellColours()};$('tell-who').onchange=$('tell-pal').onchange=tell;
-{const d=$('who');$('whox').onclick=()=>d.close();d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}} // a tap beside it closes it
+for(const [id,x] of [['who','whox'],['info','infox']]){const d=$(id);$(x).onclick=()=>d.close();d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}} // a tap beside it closes it
 /* the legend: one row for each kind of light in this piece, drawn like the light itself. White, because the colour belongs to the note */
 const leaf=(w,h,o)=>`<path opacity="${o}" d="M${-w} 3Q0 ${3-h*1.25} ${w} 3Q0 ${3+h*.55-3} ${-w} 3Z"/>`,LEGEND={
   va:['Viola','A thicker arc',leaf(28,11,.6)],vc:['Cello','The thickest arc',leaf(24,23,.55)],
@@ -646,6 +684,15 @@ const leaf=(w,h,o)=>`<path opacity="${o}" d="M${-w} 3Q0 ${3-h*1.25} ${w} 3Q0 ${3
   sh:['Solo horn','A big ball','<circle r="16" opacity=".7"/>'],cw:['Clarinets and bassoons','Smaller balls','<circle r="10" opacity=".5"/>'],so:['Solo oboe, clarinet and basset horn','Bright balls','<circle r="10"/>'],ow:['The other woodwinds','The same balls, dimmer','<circle r="10" opacity=".4"/>'],db:['Double bass','A thick arc',leaf(24,23,.55)],
   fw:['Flute, oboes and bassoons','Balls','<circle r="10" opacity=".6"/>'],ww:['Oboes and bassoons','Balls','<circle r="10" opacity=".5"/>'],ho:['Horns','Big, soft balls','<circle r="16" opacity=".3"/>'],br:['Trumpets','Hexagons','<path opacity=".5" d="M0-14 12.1-7V7L0 14-12.1 7V-7Z"/>'],ti:['Timpani','Squares','<rect opacity=".24" x="-14" y="-14" width="28" height="28" rx="8"/>']};
 const map=()=>$('where').firstChild.innerHTML=piece.rings.filter(Boolean).map(q=>`<circle r="${q*48}"/>`).join('')+NAMES.map((x,i)=>{const a=(i/12-.25)*TAU;return `<text x="${Math.cos(a)*68}" y="${Math.sin(a)*68}">${x}</text>`}).join('');
+/* the About screen. What can be counted is counted, so it stays true when a piece is added */
+{const d=$('info'),mins=Math.round(PIECES.reduce((a,p)=>a+p.bars[p.bars.length-1],0)/60),of=(k,w)=>k+' '+w+(k===1?'':'s');let from=null;
+  $('facts').innerHTML=[['Music',PIECES.length+' pieces by Mozart'],['Length',of(Math.floor(mins/60),'hour')+' '+of(mins%60,'minute')],['Notes',PIECES.reduce((a,p)=>a+p.notes.length,0).toLocaleString('en-US')],['Scores','Mutopia, OpenScore, CCARH and others'],
+    ['Sound','Sonatina Symphonic Orchestra and Salamander Grand'],['Made with','JavaScript and WebGL 2, no libraries'],['Last update','2026/12/28']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  if(!gl)$('emblem').hidden=true;
+  const works=on=>{$('works').hidden=!on;$('worksb').setAttribute('aria-expanded',on);if(on)$('works').scrollIntoView({block:'nearest'})};
+  $('worksb').onclick=()=>works($('works').hidden);
+  $('infob').onclick=()=>{menu(false);from=$('infob');works(false);infoAt=performance.now();d.showModal();d.scrollTop=0;$('infox').focus({preventScroll:true})};
+  d.addEventListener('close',()=>{lastMove=performance.now();from?.focus()})}
 $('whob').onclick=()=>{menu(false);map();$('rows').innerHTML=(piece.orch?BANDS[piece.orch].legend:piece.strings?['vn','va','vc','tr','ba']:piece.duo?['vn','tr','ba']:piece.piano?['tr','ba']:['vv','va','vc']).map(k=>{const [n,d,g]=LEGEND[k];return `<li><svg viewBox="-36 -22 72 44" aria-hidden="true" style="filter:drop-shadow(0 0 5px rgba(255,255,255,.65))">${g}</svg><p><b>${n}</b><span>${d}</span></p></li>`}).join('');tell();$('who').showModal()};
 /* the chord of the moment beside the note names: its Roman numeral in the key around it, capitals for major, small letters for minor */
 let named=null;
@@ -665,8 +712,8 @@ function tick(now){requestAnimationFrame(tick);const gap=now-last,dt=Math.min(.1
  inset=inset===null?goal:inset+(goal-inset)*(calm?1:1-Math.exp(-dt*2.2));if(Math.abs(goal-inset)<.5)inset=goal;
   for(const o of INST)o.level+=((o.on?1:0)-o.level)*(1-Math.exp(-dt*9));
   for(const id in FX)K[id]+=((FX[id].on?1:0)-K[id])*(1-Math.exp(-dt*9));
-  const quiet=playing&&now-lastMove>2600&&$('fx').hidden&&!$('who').open;if(wasQuiet&&!quiet)wokenAt=now;wasQuiet=quiet;document.body.classList.toggle('quiet',quiet);document.body.classList.toggle('waking',!quiet&&(now-wokenAt<WAKE||now<pressEnd));
-  if(started&&whole)whole=whole<.004?0:whole*Math.exp(-dt*16);if(gl)render(started?clock:-1);nameChord(started?clock:0);frame();
+  const quiet=playing&&now-lastMove>2600&&$('fx').hidden&&!$('who').open&&!$('info').open;if(wasQuiet&&!quiet)wokenAt=now;wasQuiet=quiet;document.body.classList.toggle('quiet',quiet);document.body.classList.toggle('waking',!quiet&&(now-wokenAt<WAKE||now<pressEnd));
+  if(started&&whole)whole=whole<.004?0:whole*Math.exp(-dt*16);if(gl){if($('info').open)emblem(started?clock:-1);render(started?clock:-1)}nameChord(started?clock:0);frame();
   let b=0;while(b<NUMS.length-1&&BARS[b+1]<=clock)b++;const s=fmt(clamp(clock,0,END))+' / '+fmt(END)+'|  ·  '+(piece.parts?piece.parts.findLast(x=>x[0]<=b)[1]+', bar '+NUMS[b]:NUMS[b]?'bar '+NUMS[b]+(NUMS.indexOf(NUMS[b])<b?', repeat':''):'upbeat');
   if(s!==shown){shown=s;[$('clock').textContent,$('barno').textContent]=s.split('|');if(!dragging)$('seek').value=Math.max(0,clock)/END*1000;$('seek').setAttribute('aria-valuetext',s.replace('|',''))}
   $('seek').style.setProperty('--p',Math.max(0,clock)/END*100+'%')}
